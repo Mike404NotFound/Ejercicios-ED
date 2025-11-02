@@ -9,13 +9,27 @@ import cu.edu.cujae.ceis.tree.iterators.general.InDepthIterator;
 
 public class Plataforma implements ElementoMusical {
 
+	private Plataforma instancia = null;
 	private String nombre;
 	private int anioDeCreacion;
-	private GeneralTree<ElementoMusical> plataforma = new GeneralTree<>();
+	private GeneralTree<ElementoMusical> plataforma;
 
-	public Plataforma(String nombre, int anioDeCreacion) {
+	private Plataforma(String nombre, int anioDeCreacion) {
 		this.nombre = nombre;
 		this.anioDeCreacion = anioDeCreacion;
+		this.plataforma = new GeneralTree<>();
+		BinaryTreeNode<ElementoMusical> raiz = new BinaryTreeNode<>(this);
+		plataforma.setRoot(raiz);
+	}
+
+	public Plataforma getInstacia(String nombre, int anioDeCreacion) {
+		if (instancia == null) {
+			instancia = new Plataforma(nombre, anioDeCreacion);
+		} else {
+			System.out.println("Ya existe la plataforma");
+		}
+
+		return instancia;
 	}
 
 	@Override
@@ -89,29 +103,40 @@ public class Plataforma implements ElementoMusical {
 
 	// inciso d) Agregar Canciones a un Album
 
-	public void agregarCancionesAlAlbum(String nombreArtista, String tituloAlbum, List<Cancion> cancionesNuevas) {
+	public void agregarCancionesAAlbum(String nombreArtista, String tituloAlbum, List<Cancion> nuevasCanciones) {
 
 		BinaryTreeNode<ElementoMusical> albumNode = null;
-		InDepthIterator<ElementoMusical> it = plataforma.inDepthIterator();
-		boolean parar = false;
+		boolean encontrado = false;
 
-		while (it.hasNext() && !parar) {
-			BinaryTreeNode<ElementoMusical> aux = it.nextNode();
-			if (aux.getInfo() instanceof Artista && aux.getInfo().getNombre().equals(nombreArtista)) {
-				List<BinaryTreeNode<ElementoMusical>> albunes = plataforma.getSons(aux);
-				for (int i = 0; i < albunes.size() && !parar; i++) {
-					if (albunes.get(i).getInfo().getNombre().equals(tituloAlbum)) {
-						albumNode = albunes.get(i);
-						parar = true;
+		InDepthIterator<ElementoMusical> it = plataforma.inDepthIterator();
+		while (it.hasNext() && !encontrado) {
+			BinaryTreeNode<ElementoMusical> node = it.nextNode();
+			ElementoMusical info = node.getInfo();
+
+			if (info instanceof Artista) {
+				if (info.getNombre().equals(nombreArtista)) {
+					for (BinaryTreeNode<ElementoMusical> hijo : plataforma.getSons(node)) {
+						if (!encontrado) {
+							ElementoMusical datos = hijo.getInfo();
+							if (datos instanceof Album) {
+								if (datos.getNombre().equals(tituloAlbum)) {
+									albumNode = hijo;
+									encontrado = true;
+								}
+							}
+
+						}
 					}
 				}
 			}
+
 		}
 
-		if (parar) {
-			for (Cancion c : cancionesNuevas) {
+		if (albumNode != null) {
+			for (Cancion c : nuevasCanciones) {
 				plataforma.insertNode(new BinaryTreeNode<>(c), albumNode);
 			}
+
 		}
 
 	}
